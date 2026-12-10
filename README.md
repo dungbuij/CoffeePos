@@ -175,6 +175,12 @@ Sau đó mở http://localhost:3100.
 
 Chi tiết endpoint: [.claude/docs/api-spec.md](.claude/docs/api-spec.md). Luật nghiệp vụ: [.claude/docs/business-rules.md](.claude/docs/business-rules.md).
 
+## CI/CD (GitHub Actions)
+
+- Mỗi pull request: chạy typecheck, lint, test và build cho cả server lẫn web.
+- Push vào `main`: deploy lên VPS qua SSH. Web chạy sau nginx ở cổng 80, API chỉ nghe 127.0.0.1. Nếu bản mới không khởi động được thì tự quay về bản trước.
+- Thiết lập VPS và secrets: [deploy/README.md](deploy/README.md).
+
 ## Trả lời câu hỏi của chủ quán
 - **"Sửa giá xong làm sao biết không tính sai?"** Dùng unit/integration test cho use case *Tính tổng tiền*: test đọc giá từ CSDL, test size L cộng 6.000đ, và test server bỏ qua `price` do client gửi lên. Sau mỗi lần sửa giá hoặc sửa code chỉ cần chạy lại `npm test`.
 - **"Có cách nào chặn code lỗi trước khi lên máy bán hàng không?"** Có. Cho CI (vd. GitHub Actions) chạy `npm test` ở mỗi lần push hoặc mở PR, và chỉ deploy lên Vercel khi test pass. Sau khi deploy, gọi `/api/health` để kiểm tra lại.

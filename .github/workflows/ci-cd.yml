@@ -1,0 +1,129 @@
+# CI: mọi pull request và push → typecheck, lint, test, build cả server lẫn web.
+# CD: push vào main (hoặc chạy tay) → đóng gói bản build và deploy lên VPS qua SSH.
+# Secrets cần có trong environment "production": xem deploy/README.md.
+name: CI/CD
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_VERSION: "24"
+
+jobs:
+  server:
+    name: Server – typecheck, test, build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Gói bản build server
+        run: |
+          mkdir -p ../artifact/server
+          cp -r dist package.json package-lock.json ../artifact/server/
+      - uses: actions/upload-artifact@v5
+        with:
+          name: server
+          path: artifact/server
+          retention-days: 7
+
+  web:
+    name: Web – lint, typecheck, build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    env:
+      # Ghi cứng vào bản build: trên VPS web chuyển /api/* sang API chạy cùng máy.
+      API_URL: http://127.0.0.1:4100
+      NEXT_OUTPUT: standalone
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Gói bản build web (standalone + static + public)
+        run: |
+          mkdir -p ../artifact/web
+          cp -a .next/standalone/. ../artifact/web/
+          mkdir -p ../artifact/web/.next
+          cp -a .next/static ../artifact/web/.next/static
+          cp -a public ../artifact/web/public
+          rm -f ../artifact/web/.env ../artifact/web/.env.production
+          test -f ../artifact/web/server.js
+      - uses: actions/upload-artifact@v5
+        with:
+          name: web
+          path: artifact/web
+          include-hidden-files: true
+          retention-days: 7
+
+  deploy:
+    name: Deploy lên VPS
+    needs: [server, web]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.APP_URL }}
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          path: release
+      - name: Đóng gói release
+        run: |
+          mkdir -p release/db
+          cp -r db/migrations release/db/migrations
+          tar -czf "coffeepos-${GITHUB_SHA}.tgz" -C release server web db
+          ls -lh "coffeepos-${GITHUB_SHA}.tgz"
+      - name: Cấu hình SSH
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          test -n "$SSH_KEY" && test -n "$KNOWN_HOSTS" || { echo "::error::Thiếu secret VPS_SSH_KEY hoặc VPS_KNOWN_HOSTS"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Upload và chạy deploy trên VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          SSH="ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes"
+          scp -i ~/.ssh/deploy_key -o BatchMode=yes "coffeepos-${GITHUB_SHA}.tgz" deploy/remote-deploy.sh "${VPS_USER}@${VPS_HOST}:/tmp/"
+          $SSH "${VPS_USER}@${VPS_HOST}" "bash /tmp/remote-deploy.sh '${GITHUB_SHA}' '/tmp/coffeepos-${GITHUB_SHA}.tgz'"
+      - name: Dọn SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
