@@ -27,7 +27,7 @@ mv "$TARGET.tmp" "$TARGET"
 rm -f "$TARBALL" /tmp/remote-deploy.sh
 
 log "Cài dependency production cho server"
-(cd "$TARGET/server" && npm ci --omit=dev --ignore-scripts --no-audit --no-fund --loglevel=error)
+(cd "$TARGET/server" && npm ci --omit=dev --ignore-scripts --no-audit --no-fund --no-update-notifier --loglevel=error)
 
 # Next.js cần ghi cache lúc chạy; service chạy bằng user coffeepos (deploy thuộc nhóm coffeepos).
 mkdir -p "$TARGET/web/.next/cache"
@@ -57,7 +57,7 @@ switch_to() {
 
 healthy() {
   for _ in $(seq 1 30); do
-    if curl -fsS -o /dev/null http://127.0.0.1:4100/api/health && curl -fsS -o /dev/null http://127.0.0.1:3100/login; then
+    if curl -fs -o /dev/null http://127.0.0.1:4100/api/health && curl -fs -o /dev/null http://127.0.0.1:3100/login; then
       return 0
     fi
     sleep 2

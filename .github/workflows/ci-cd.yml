@@ -103,8 +103,8 @@ jobs:
           path: release
       - name: Đóng gói release
         run: |
-          mkdir -p release/db
-          cp -r db/migrations release/db/migrations
+          mkdir -p release/db/migrations
+          if [ -d db/migrations ]; then cp -r db/migrations/. release/db/migrations/; fi
           tar -czf "coffeepos-${GITHUB_SHA}.tgz" -C release server web db
           ls -lh "coffeepos-${GITHUB_SHA}.tgz"
       - name: Cấu hình SSH
