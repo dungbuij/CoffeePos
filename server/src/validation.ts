@@ -51,6 +51,10 @@ export const updateProductSchema = productFields.partial().refine((v) => Object.
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Ngày phải có dạng YYYY-MM-DD");
 
+// Dùng chung cho mọi bộ lọc theo kỳ, để lịch sử đơn và báo cáo từ chối cùng một kiểu khoảng ngày sai (BUG-003).
+const validRange = (v: { from: string; to: string }) => v.from <= v.to;
+const RANGE_ERROR = { message: "Ngày bắt đầu không được sau ngày kết thúc", path: ["from"] };
+
 export const reportFilterSchema = z
   .object({
     from: isoDate,
@@ -58,17 +62,19 @@ export const reportFilterSchema = z
     channel: z.enum(CHANNELS).optional(),
     cashierId: z.coerce.number().int().positive().optional(),
   })
-  .refine((v) => v.from <= v.to, { message: "Ngày bắt đầu phải trước ngày kết thúc" });
+  .refine(validRange, RANGE_ERROR);
 
-export const orderListSchema = z.object({
-  from: isoDate,
-  to: isoDate,
-  channel: z.enum(CHANNELS).optional(),
-  cashierId: z.coerce.number().int().positive().optional(),
-  q: z.string().trim().max(30).optional(),
-  page: z.coerce.number().int().min(1).default(1),
-  pageSize: z.coerce.number().int().min(1).max(100).default(10),
-});
+export const orderListSchema = z
+  .object({
+    from: isoDate,
+    to: isoDate,
+    channel: z.enum(CHANNELS).optional(),
+    cashierId: z.coerce.number().int().positive().optional(),
+    q: z.string().trim().max(30).optional(),
+    page: z.coerce.number().int().min(1).default(1),
+    pageSize: z.coerce.number().int().min(1).max(100).default(10),
+  })
+  .refine(validRange, RANGE_ERROR);
 
 export const barStatusSchema = z.object({ status: z.enum(["pending", "done"]) });
 

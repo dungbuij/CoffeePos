@@ -156,7 +156,7 @@ Các module dưới đây có trong prompt QA nhưng **không tồn tại** tron
 | Nguyên nhân (đọc code) | `orderListSchema` trong `server/src/validation.ts` thiếu bước kiểm tra `from <= to` mà `reportFilterSchema` có |
 | Ảnh hưởng | Không sai dữ liệu. Chỉ là hai API kiểm tra dữ liệu không nhất quán, và người dùng có thể tưởng nhầm là kỳ đó không có đơn |
 | Bằng chứng | `reports/newman.json`, mục "3. Manager / TC-HIS-005 \| from later than to" |
-| Trạng thái | Open |
+| Trạng thái | **Fixed, đã retest.** Sửa trên nhánh `fix/order-list-date-range`. `orderListSchema` và `reportFilterSchema` dùng chung bước kiểm tra `from <= to`, và lỗi được gắn vào trường `from`. Retest ngày 11/12/2026 trên `coffeepos_test`: TC-HIS-005 Pass (trả 400 VALIDATION_ERROR). Chạy lại 103 request: chỉ còn BUG-001 |
 
 ## 6. Rủi ro còn mở
 
@@ -195,7 +195,7 @@ Không sửa code nghiệp vụ nào. Theo vai trò QA, các lỗi chỉ đượ
 ## 9. Đề xuất
 
 1. ~~Sửa BUG-002~~: đã sửa trên nhánh `fix/pastry-size-surcharge`, đã retest (xem mục 5).
-2. Sửa BUG-003, chỉ cần một dòng `.refine` và một test.
+2. ~~Sửa BUG-003~~: đã sửa trên nhánh `fix/order-list-date-range`, đã retest (xem mục 5).
 3. Quyết định cách xử lý BUG-001. Ví dụ: lưu danh sách token đã thu hồi, hoặc thêm `token_version` cho user, hoặc rút thời hạn token kèm refresh token.
 4. Bổ sung idempotency key cho `POST /api/orders` để chặn tính tiền 2 lần (TC-ORD-020).
 5. Ở đợt sau, chạy nốt 67 test case còn lại trên `coffeepos_test`, theo thứ tự ưu tiên:
