@@ -124,7 +124,7 @@ Các module dưới đây có trong prompt QA nhưng **không tồn tại** tron
 | Nguyên nhân (đọc code) | `server/src/services/pricing.ts` cộng `surcharges[size]` cho mọi món. Việc "Bánh không có size" chỉ được xử lý ở giao diện (`web/src/lib/cart.ts`), server không kiểm tra lại |
 | Ảnh hưởng | Giao diện hiện tại luôn gửi size M cho bánh nên chưa lộ ra. Nhưng bất kỳ client nào khác (app mới, tích hợp, gọi API trực tiếp) đều có thể tính sai tiền |
 | Bằng chứng | `reports/newman.json` và `reports/newman.html`, mục "2. Cashier / TC-ORD-015" |
-| Trạng thái | Open |
+| Trạng thái | **Fixed, đã retest.** Sửa trên nhánh `fix/pastry-size-surcharge`. Server bỏ qua size cho món danh mục Bánh và ghi nhận là size M. Kết quả retest ngày 11/12/2026 trên `coffeepos_test`: TC-ORD-015 Pass (Croissant L = 35.000đ). Chạy lại toàn bộ 103 request không phát sinh lỗi mới; chỉ còn BUG-001 và BUG-003 |
 
 ### BUG-001: Token cũ vẫn dùng được sau khi đăng xuất
 
@@ -194,7 +194,7 @@ Không sửa code nghiệp vụ nào. Theo vai trò QA, các lỗi chỉ đượ
 
 ## 9. Đề xuất
 
-1. **Sửa BUG-002 trước khi dùng thật.** Server cần bỏ qua size (hoặc từ chối size L) cho món thuộc danh mục Bánh, và thêm unit test trong `pricing.test.ts`.
+1. ~~Sửa BUG-002~~: đã sửa trên nhánh `fix/pastry-size-surcharge`, đã retest (xem mục 5).
 2. Sửa BUG-003, chỉ cần một dòng `.refine` và một test.
 3. Quyết định cách xử lý BUG-001. Ví dụ: lưu danh sách token đã thu hồi, hoặc thêm `token_version` cho user, hoặc rút thời hạn token kèm refresh token.
 4. Bổ sung idempotency key cho `POST /api/orders` để chặn tính tiền 2 lần (TC-ORD-020).
