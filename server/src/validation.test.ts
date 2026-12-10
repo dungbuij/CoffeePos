@@ -1,5 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { createOrderSchema, createProductSchema, updateProductSchema } from "./validation.js";
+import { createOrderSchema, createProductSchema, orderListSchema, reportFilterSchema, updateProductSchema } from "./validation.js";
+
+// BUG-003: lịch sử đơn từng nhận from > to (trả 200, 0 đơn) trong khi báo cáo trả 400.
+describe.each([
+  ["orderListSchema", orderListSchema],
+  ["reportFilterSchema", reportFilterSchema],
+])("%s — khoảng ngày", (_name, schema) => {
+  it("từ chối ngày bắt đầu sau ngày kết thúc", () => {
+    const r = schema.safeParse({ from: "2026-12-10", to: "2026-12-01" });
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0]?.path).toEqual(["from"]);
+  });
+
+  it("chấp nhận khoảng một ngày (from = to)", () => {
+    expect(schema.safeParse({ from: "2026-12-10", to: "2026-12-10" }).success).toBe(true);
+  });
+});
 
 describe("productSchemas", () => {
   it("món mới mặc định đang bán", () => {

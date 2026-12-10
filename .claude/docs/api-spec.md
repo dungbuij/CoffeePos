@@ -30,9 +30,9 @@ Server kiểm tra quyền cho mọi endpoint.
 | PATCH | /api/products/:id | ADMIN | Sửa `name`, `categoryId`, `basePrice`, `isAvailable`, `imageUrl`. Chỉ đổi trường được gửi lên. Trigger ghi lịch sử giá kèm người sửa |
 | GET | /api/products/:id/price-history | ADMIN | Lịch sử đổi giá |
 | POST | /api/orders | SELLERS | Tạo đơn (xem bên dưới) |
-| GET | /api/orders | MANAGERS | Lọc `from,to` (YYYY-MM-DD, giờ VN), `channel`, `cashierId`, `q` (mã đơn), `page`, `pageSize`≤100. Tổng số đơn ở `meta.total` |
+| GET | /api/orders | MANAGERS | Lọc `from,to` (YYYY-MM-DD, giờ VN, `from ≤ to`, sai thì trả 400), `channel`, `cashierId`, `q` (mã đơn), `page`, `pageSize`≤100. Tổng số đơn ở `meta.total` |
 | GET | /api/orders/:id | SELLERS | Chi tiết đơn (in lại hoá đơn) |
-| GET | /api/reports/summary | MANAGERS | Lọc `from,to,channel?,cashierId?`. Trả số liệu kỳ hiện tại và kỳ trước, đơn theo giờ (6–21h), theo kênh và top món |
+| GET | /api/reports/summary | MANAGERS | Lọc `from,to,channel?,cashierId?` (`from ≤ to`, sai thì trả 400). Trả số liệu kỳ hiện tại và kỳ trước, đơn theo giờ (6–21h), theo kênh và top món |
 | GET | /api/reports/cashiers | MANAGERS | Danh sách thu ngân cho bộ lọc |
 | GET | /api/bar/orders | BAR | Đơn chờ pha và đơn đã pha trong 2 giờ gần nhất |
 | PATCH | /api/bar/orders/:id | BAR | `{status: "pending" \| "done"}` để đánh dấu pha xong hoặc hoàn tác |
