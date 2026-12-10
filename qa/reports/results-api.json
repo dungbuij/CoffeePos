@@ -1,0 +1,956 @@
+[
+  {
+    "id": "TC-AUTH-001",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 4,
+    "assertions": 8,
+    "failed": [],
+    "codes": [
+      "Login admin → 200",
+      "Login manager → 200",
+      "Login barista → 200",
+      "Login cashier → 200"
+    ]
+  },
+  {
+    "id": "TC-AUTH-002",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 1,
+    "assertions": 2,
+    "failed": [],
+    "codes": [
+      "Wrong password → 401"
+    ]
+  },
+  {
+    "id": "TC-AUTH-003",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 1,
+    "assertions": 1,
+    "failed": [],
+    "codes": [
+      "Unknown username → 401"
+    ]
+  },
+  {
+    "id": "TC-AUTH-004",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 2,
+    "assertions": 2,
+    "failed": [],
+    "codes": [
+      "Empty body → 400",
+      "Missing password → 400"
+    ]
+  },
+  {
+    "id": "TC-AUTH-005",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 1,
+    "assertions": 1,
+    "failed": [],
+    "codes": [
+      "Malformed JSON → 400"
+    ]
+  },
+  {
+    "id": "TC-AUTH-006",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 2,
+    "assertions": 2,
+    "failed": [],
+    "codes": [
+      "GET /me without session → 401",
+      "POST /orders without session → 401"
+    ]
+  },
+  {
+    "id": "TC-AUTH-007",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 2,
+    "assertions": 2,
+    "failed": [],
+    "codes": [
+      "Logout → 200",
+      "GET /me after logout → 401"
+    ]
+  },
+  {
+    "id": "TC-AUTH-008",
+    "method": "API (Postman/Newman)",
+    "status": "Fail",
+    "requests": 1,
+    "assertions": 1,
+    "failed": [
+      "old token is rejected after logout (expected 401): expected response to have status code 401 but got 200"
+    ],
+    "codes": [
+      "Reuse token captured before logout → 200"
+    ]
+  },
+  {
+    "id": "TC-AUTH-009",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 2,
+    "assertions": 2,
+    "failed": [],
+    "codes": [
+      "Forged JWT (bad signature, role admin) → 401",
+      "Unsigned JWT (alg none) → 401"
+    ]
+  },
+  {
+    "id": "TC-AUTH-010",
+    "method": "API (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-AUTH-011",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-AUTH-012",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-AUTH-013",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-AUTH-014",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-AUTH-015",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-SEC-001",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 3,
+    "assertions": 3,
+    "failed": [],
+    "codes": [
+      "Cashier lists orders → 403",
+      "Cashier reads report summary → 403",
+      "Cashier reads cashier list → 403"
+    ]
+  },
+  {
+    "id": "TC-SEC-002",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 6,
+    "assertions": 6,
+    "failed": [],
+    "codes": [
+      "Cashier patches product price → 403",
+      "Cashier creates product → 403",
+      "Cashier reads price history → 403",
+      "Manager patches product price → 403",
+      "Manager creates product → 403",
+      "Price of product 1 is unchanged → 200"
+    ]
+  },
+  {
+    "id": "TC-SEC-003",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 2,
+    "assertions": 2,
+    "failed": [],
+    "codes": [
+      "Barista creates order → 403",
+      "Barista opens order detail → 403"
+    ]
+  },
+  {
+    "id": "TC-SEC-004",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 2,
+    "assertions": 2,
+    "failed": [],
+    "codes": [
+      "Cashier reads bar queue → 403",
+      "Cashier changes bar status → 403"
+    ]
+  },
+  {
+    "id": "TC-SEC-005",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 2,
+    "assertions": 2,
+    "failed": [],
+    "codes": [
+      "Manager lists orders → 200",
+      "Manager reads report summary → 200"
+    ]
+  },
+  {
+    "id": "TC-SEC-006",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-SEC-007",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-SEC-008",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-SEC-009",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 2,
+    "assertions": 2,
+    "failed": [],
+    "codes": [
+      "SQL injection in q → 200",
+      "SQL injection in channel → 400"
+    ]
+  },
+  {
+    "id": "TC-SEC-010",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-PRD-001",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 1,
+    "assertions": 3,
+    "failed": [],
+    "codes": [
+      "Menu with surcharges → 200"
+    ]
+  },
+  {
+    "id": "TC-PRD-002",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 2,
+    "assertions": 2,
+    "failed": [],
+    "codes": [
+      "Create product → 201",
+      "New product is on the menu → 200"
+    ]
+  },
+  {
+    "id": "TC-PRD-003",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 1,
+    "assertions": 1,
+    "failed": [],
+    "codes": [
+      "Duplicate name → 409"
+    ]
+  },
+  {
+    "id": "TC-PRD-004",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 4,
+    "assertions": 4,
+    "failed": [],
+    "codes": [
+      "Price 0 → 400",
+      "Price -1000 → 400",
+      "Price 1500.5 → 400",
+      "Price string '30000' → 400"
+    ]
+  },
+  {
+    "id": "TC-PRD-005",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 2,
+    "assertions": 2,
+    "failed": [],
+    "codes": [
+      "Price 10,000,001 → 400",
+      "Price 10,000,000 → 200"
+    ]
+  },
+  {
+    "id": "TC-PRD-006",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 3,
+    "assertions": 3,
+    "failed": [],
+    "codes": [
+      "Name empty → 400",
+      "Name spaces only → 400",
+      "Name 101 chars → 400"
+    ]
+  },
+  {
+    "id": "TC-PRD-007",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 1,
+    "assertions": 1,
+    "failed": [],
+    "codes": [
+      "Unknown category → 400"
+    ]
+  },
+  {
+    "id": "TC-PRD-008",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 2,
+    "assertions": 2,
+    "failed": [],
+    "codes": [
+      "Change price 41000 → 43000 → 200",
+      "Price history records the change → 200"
+    ]
+  },
+  {
+    "id": "TC-PRD-009",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 1,
+    "assertions": 1,
+    "failed": [],
+    "codes": [
+      "Price-only PATCH keeps item sold out → 200"
+    ]
+  },
+  {
+    "id": "TC-PRD-010",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 2,
+    "assertions": 2,
+    "failed": [],
+    "codes": [
+      "Empty PATCH → 400",
+      "Unknown product → 404"
+    ]
+  },
+  {
+    "id": "TC-PRD-011",
+    "method": "API (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-PRD-012",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 1,
+    "assertions": 1,
+    "failed": [],
+    "codes": [
+      "Rename to an existing name → 409"
+    ]
+  },
+  {
+    "id": "TC-PRD-013",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-PRD-014",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-PRD-015",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-PRD-016",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-CART-001",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-CART-002",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-CART-003",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-CART-004",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-CART-005",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-CART-006",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-CART-007",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-CART-008",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-CART-009",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-CART-010",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-CART-011",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-CART-012",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-CART-013",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-CART-014",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-ORD-001",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 1,
+    "assertions": 3,
+    "failed": [],
+    "codes": [
+      "Server computes total 96000 → 201"
+    ]
+  },
+  {
+    "id": "TC-ORD-002",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 1,
+    "assertions": 1,
+    "failed": [],
+    "codes": [
+      "Fake client price and total are ignored → 201"
+    ]
+  },
+  {
+    "id": "TC-ORD-003",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 1,
+    "assertions": 1,
+    "failed": [],
+    "codes": [
+      "qty 0 → 400"
+    ]
+  },
+  {
+    "id": "TC-ORD-004",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 1,
+    "assertions": 1,
+    "failed": [],
+    "codes": [
+      "qty -1 → 400"
+    ]
+  },
+  {
+    "id": "TC-ORD-005",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 2,
+    "assertions": 2,
+    "failed": [],
+    "codes": [
+      "qty 1.5 → 400",
+      "qty as string → 400"
+    ]
+  },
+  {
+    "id": "TC-ORD-006",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 1,
+    "assertions": 1,
+    "failed": [],
+    "codes": [
+      "qty 50 → 201"
+    ]
+  },
+  {
+    "id": "TC-ORD-007",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 1,
+    "assertions": 1,
+    "failed": [],
+    "codes": [
+      "qty 51 → 400"
+    ]
+  },
+  {
+    "id": "TC-ORD-008",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 2,
+    "assertions": 2,
+    "failed": [],
+    "codes": [
+      "30 M + 21 L of one product → 400",
+      "25 M + 25 L of one product → 201"
+    ]
+  },
+  {
+    "id": "TC-ORD-009",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 1,
+    "assertions": 1,
+    "failed": [],
+    "codes": [
+      "Empty items → 400"
+    ]
+  },
+  {
+    "id": "TC-ORD-010",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 2,
+    "assertions": 2,
+    "failed": [],
+    "codes": [
+      "31 lines → 400",
+      "30 lines → 201"
+    ]
+  },
+  {
+    "id": "TC-ORD-011",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 1,
+    "assertions": 1,
+    "failed": [],
+    "codes": [
+      "Unknown product → 400"
+    ]
+  },
+  {
+    "id": "TC-ORD-012",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 2,
+    "assertions": 2,
+    "failed": [],
+    "codes": [
+      "Sold-out product with a valid line → 409",
+      "No order was stored by the rejected request → 201"
+    ]
+  },
+  {
+    "id": "TC-ORD-013",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 3,
+    "assertions": 3,
+    "failed": [],
+    "codes": [
+      "Size XL → 400",
+      "Channel 'grab' → 400",
+      "Counter 3 → 400"
+    ]
+  },
+  {
+    "id": "TC-ORD-014",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 1,
+    "assertions": 1,
+    "failed": [],
+    "codes": [
+      "Size S at base price → 201"
+    ]
+  },
+  {
+    "id": "TC-ORD-015",
+    "method": "API (Postman/Newman)",
+    "status": "Fail",
+    "requests": 1,
+    "assertions": 1,
+    "failed": [
+      "rejected (400) or charged 35000 – never surcharged: pastry must not get the size L surcharge: expected 41000 to deeply equal 35000"
+    ],
+    "codes": [
+      "Croissant ordered as size L → 201"
+    ]
+  },
+  {
+    "id": "TC-ORD-016",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 2,
+    "assertions": 2,
+    "failed": [],
+    "codes": [
+      "First of two consecutive orders → 201",
+      "Second of two consecutive orders → 201"
+    ]
+  },
+  {
+    "id": "TC-ORD-017",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 1,
+    "assertions": 4,
+    "failed": [],
+    "codes": [
+      "Order detail consistency → 200"
+    ]
+  },
+  {
+    "id": "TC-ORD-018",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 2,
+    "assertions": 2,
+    "failed": [],
+    "codes": [
+      "Unknown order id → 404",
+      "Malformed order id → 400"
+    ]
+  },
+  {
+    "id": "TC-ORD-019",
+    "method": "API (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-ORD-020",
+    "method": "API (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-PAY-001",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-PAY-002",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-PAY-003",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-PAY-004",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-PAY-005",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-PAY-006",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-PAY-007",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-PAY-008",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-HIS-001",
+    "method": "API (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-HIS-002",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 2,
+    "assertions": 2,
+    "failed": [],
+    "codes": [
+      "Filter channel grabfood → 200",
+      "Filter cashier 3 → 200"
+    ]
+  },
+  {
+    "id": "TC-HIS-003",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 1,
+    "assertions": 1,
+    "failed": [],
+    "codes": [
+      "Search part of code → 200"
+    ]
+  },
+  {
+    "id": "TC-HIS-004",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 3,
+    "assertions": 3,
+    "failed": [],
+    "codes": [
+      "pageSize 100 → 200",
+      "pageSize 101 → 400",
+      "page 9999 → 200"
+    ]
+  },
+  {
+    "id": "TC-HIS-005",
+    "method": "API (Postman/Newman)",
+    "status": "Fail",
+    "requests": 2,
+    "assertions": 2,
+    "failed": [
+      "400 (consistent with reports): expected response to have status code 400 but got 200"
+    ],
+    "codes": [
+      "Date in dd/mm/yyyy → 400",
+      "from later than to → 200"
+    ]
+  },
+  {
+    "id": "TC-HIS-006",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-HIS-007",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-HIS-008",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-HIS-009",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-RPT-001",
+    "method": "API (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-RPT-002",
+    "method": "API (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-RPT-003",
+    "method": "API (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-RPT-004",
+    "method": "API (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-RPT-005",
+    "method": "API (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-RPT-006",
+    "method": "API (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-RPT-007",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 1,
+    "assertions": 1,
+    "failed": [],
+    "codes": [
+      "Report from later than to → 400"
+    ]
+  },
+  {
+    "id": "TC-RPT-008",
+    "method": "API (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-RPT-009",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-BAR-001",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 1,
+    "assertions": 2,
+    "failed": [],
+    "codes": [
+      "New order is pending with items → 200"
+    ]
+  },
+  {
+    "id": "TC-BAR-002",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 2,
+    "assertions": 2,
+    "failed": [],
+    "codes": [
+      "Mark done → 200",
+      "Undo → 200"
+    ]
+  },
+  {
+    "id": "TC-BAR-003",
+    "method": "API (Postman/Newman)",
+    "status": "Pass",
+    "requests": 2,
+    "assertions": 2,
+    "failed": [],
+    "codes": [
+      "Invalid status → 400",
+      "Unknown order → 404"
+    ]
+  },
+  {
+    "id": "TC-BAR-004",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-BAR-005",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-DB-001",
+    "method": "DB (SQL)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-DB-002",
+    "method": "DB (SQL)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-DB-003",
+    "method": "DB (SQL)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-DB-004",
+    "method": "DB (SQL)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-DB-005",
+    "method": "DB (SQL)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-DB-006",
+    "method": "DB (SQL)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-DB-007",
+    "method": "DB (SQL)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-DB-008",
+    "method": "DB (SQL)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-DB-009",
+    "method": "DB (SQL)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-DB-010",
+    "method": "DB (SQL)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-DB-011",
+    "method": "DB (SQL)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-UI-001",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  },
+  {
+    "id": "TC-UI-002",
+    "method": "UI (Playwright)",
+    "status": "Not Run"
+  }
+]

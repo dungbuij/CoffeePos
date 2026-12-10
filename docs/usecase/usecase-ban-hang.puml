@@ -1,0 +1,124 @@
+@startuml usecase-ban-hang
+' ============================================================
+'  CoffeePOS — Sơ đồ Use Case: phân hệ BÁN HÀNG
+'  Giả định: xem README.md, mục "Giả định cho sơ đồ use case"
+' ============================================================
+title CoffeePOS — Use Case phân hệ Bán hàng
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor #FFF8F0
+  BorderColor #6F4E37
+  ArrowColor #6F4E37
+}
+skinparam note {
+  BackgroundColor #FFFDE7
+  BorderColor #B8A04A
+}
+
+' ---------------- Tác nhân chính ----------------
+actor "Nhân viên" as NV
+actor "Thu ngân" as TN
+actor "Pha chế" as PC
+actor "Quản lý" as QL
+actor "Chủ quán\n(admin)" as CQ
+
+TN -|> NV
+PC -|> NV
+QL -|> TN
+CQ -|> QL
+
+' ---------------- Tác nhân phụ ----------------
+actor "Máy in hóa đơn" as MI <<thiết bị>>
+
+rectangle "Hệ thống CoffeePOS" {
+
+  usecase "Đăng nhập" as UC_Login
+
+  package "Bán hàng (checkout.html)" {
+    usecase "Tạo đơn & thanh toán\n(POST /api/orders)" as UC_Order
+    usecase "Chọn món" as UC_ChonMon
+    usecase "Chọn size & số lượng" as UC_Size
+    usecase "Chọn kênh bán\n(Tại quầy / GrabFood / ShopeeFood)" as UC_Kenh
+    usecase "Xác thực phiên đăng nhập\n(authorize)" as UC_Auth
+    usecase "Kiểm tra hợp lệ đơn\n(≥1 món, 1–50 ly/món)" as UC_Validate
+    usecase "Tính tổng tiền\ntheo giá trong CSDL" as UC_Total
+    usecase "Lưu đơn\n(orders, order_items)" as UC_Save
+    usecase "In hóa đơn CP-...\n(receipt.html)" as UC_Print
+  }
+
+  package "Quầy pha" {
+    usecase "Xem đơn cần pha" as UC_XemPha
+    usecase "Đánh dấu đơn đã pha xong" as UC_PhaXong
+  }
+
+  package "Quản trị sản phẩm" {
+    usecase "Xem lịch sử đơn\n& doanh thu" as UC_XemDon
+    usecase "Thêm món" as UC_ThemMon
+    usecase "Sửa giá món" as UC_SuaGia
+  }
+}
+
+' ---------------- Liên kết tác nhân ----------------
+NV --> UC_Login
+TN --> UC_Order
+TN --> UC_Print
+PC --> UC_XemPha
+PC --> UC_PhaXong
+QL --> UC_XemDon
+CQ --> UC_ThemMon
+CQ --> UC_SuaGia
+UC_Print --> MI
+
+' ---------------- include / extend ----------------
+UC_Order ..> UC_ChonMon   : <<include>>
+UC_Order ..> UC_Size      : <<include>>
+UC_Order ..> UC_Auth      : <<include>>
+UC_Order ..> UC_Validate  : <<include>>
+UC_Order ..> UC_Total     : <<include>>
+UC_Order ..> UC_Save      : <<include>>
+UC_Order ..> UC_Print     : <<include>>
+UC_Kenh  ..> UC_Order     : <<extend>>
+
+UC_ThemMon ..> UC_Auth    : <<include>>
+UC_SuaGia  ..> UC_Auth    : <<include>>
+UC_XemPha  ..> UC_Auth    : <<include>>
+
+note right of UC_XemPha
+  Màn quầy pha hiển thị các đơn
+  đã lưu và chưa pha xong.
+end note
+
+' ---------------- Luật nghiệp vụ ----------------
+note right of UC_Total
+  <b>Luật:</b> giá lấy từ bảng sản phẩm (màn Sản phẩm),
+  KHÔNG lấy price trình duyệt gửi lên.
+  <b>Thay đổi giữa chừng:</b> size L cộng thêm 6.000đ.
+end note
+
+note right of UC_Validate
+  <b>Luật:</b> đơn có ≥ 1 món;
+  mỗi món qty là số nguyên 1–50.
+  Vi phạm → 400, không lưu đơn.
+end note
+
+note right of UC_Auth
+  <b>Luật:</b> chỉ nhân viên đã đăng nhập
+  mới tạo được đơn; chỉ admin
+  được thêm món / sửa giá.
+end note
+
+' ---------------- Lỗi thật trong server.js ----------------
+note bottom of UC_Order #FFEBEE
+  <b><color:#C62828>LỖI HIỆN TẠI trong server.js</color></b>
+  1. POST /api/orders không gọi authorize()
+     → vi phạm "Xác thực phiên đăng nhập"
+  2. qty âm vẫn trả 201
+     → vi phạm "Kiểm tra hợp lệ đơn"
+  3. Tổng tiền lấy price từ trình duyệt
+     → vi phạm "Tính tổng tiền theo giá CSDL"
+end note
+
+@enduml

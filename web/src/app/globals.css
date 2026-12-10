@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+/* Token màu theo .claude/docs/ui-guidelines.md */
+@theme inline {
+  --color-coffee: #6f4e37;
+  --color-coffee-dark: #5a3f2c;
+  --color-coffee-soft: #8b6b52;
+  --color-latte: #c8a27a;
+  --color-cream: #faf7f2;
+  --color-foam: #efebe9;
+  --color-line: #d7ccc8;
+  --color-ink: #2b2118;
+  --color-muted: #8d6e63;
+  --color-ok: #2e7d32;
+  --color-danger: #c62828;
+  --color-grab: #1b5e20;
+  --color-grab-bg: #e8f5e9;
+  --color-shopee: #e65100;
+  --color-shopee-bg: #fff3e0;
+  --font-sans: var(--font-be-vietnam);
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+/* Số tiền thẳng cột */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 4mm;
+  }
+  body {
+    background: #fff;
+  }
+}

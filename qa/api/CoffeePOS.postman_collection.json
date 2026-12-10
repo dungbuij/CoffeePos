@@ -1,0 +1,4206 @@
+{
+  "info": {
+    "name": "CoffeePOS API – QA",
+    "description": "API regression suite for CoffeePOS. Run against the QA environment only (database coffeepos_test).\nSet demoPassword as a run-time variable; it is never stored in this file.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [],
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "TC-AUTH-006 | GET /me without session",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      pm.test(\"401 UNAUTHENTICATED\", () => {",
+                  "        pm.response.to.have.status(401);",
+                  "        pm.expect(pm.response.json().error.code).to.eql(\"UNAUTHENTICATED\");",
+                  "      });",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-AUTH-006 | POST /orders without session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"counter\",\n  \"counterNo\": 1,\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      pm.test(\"401\", () => pm.response.to.have.status(401));",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-AUTH-002 | Wrong password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"lan.tn\",\n  \"password\": \"wrong-password-123\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      pm.test(\"401 INVALID_CREDENTIALS\", () => {",
+                  "        pm.response.to.have.status(401);",
+                  "        pm.expect(pm.response.json().error.code).to.eql(\"INVALID_CREDENTIALS\");",
+                  "      });",
+                  "      pm.test(\"no session cookie issued\", () => pm.expect(pm.response.headers.get(\"Set-Cookie\")).to.be.undefined);",
+                  "      pm.collectionVariables.set(\"wrongPwMessage\", pm.response.json().error.message);",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-AUTH-003 | Unknown username",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"no.such.user\",\n  \"password\": \"wrong-password-123\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      pm.test(\"401 with the same code and message as wrong password\", () => {",
+                  "        pm.response.to.have.status(401);",
+                  "        const e = pm.response.json().error;",
+                  "        pm.expect(e.code).to.eql(\"INVALID_CREDENTIALS\");",
+                  "        pm.expect(e.message).to.eql(pm.collectionVariables.get(\"wrongPwMessage\"));",
+                  "      });",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-AUTH-004 | Empty body",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      pm.test(\"400 VALIDATION_ERROR with details\", () => {",
+                  "        pm.response.to.have.status(400);",
+                  "        const e = pm.response.json().error;",
+                  "        pm.expect(e.code).to.eql(\"VALIDATION_ERROR\");",
+                  "        pm.expect(e.details).to.be.an(\"array\").that.is.not.empty;",
+                  "      });",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-AUTH-004 | Missing password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"lan.tn\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-AUTH-005 | Malformed JSON",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"lan.tn\", "
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      pm.test(\"400 BAD_JSON\", () => {",
+                  "        pm.response.to.have.status(400);",
+                  "        pm.expect(pm.response.json().error.code).to.eql(\"BAD_JSON\");",
+                  "      });",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-AUTH-009 | Forged JWT (bad signature, role admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJhbi5hZG1pbiIsImZ1bGxOYW1lIjoiWCIsInJvbGUiOiJhZG1pbiJ9.c2lnbmF0dXJlLWlzLWZha2U"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 401\", () => pm.response.to.have.status(401));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-AUTH-009 | Unsigned JWT (alg none)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJpZCI6MSwidXNlcm5hbWUiOiJhbi5hZG1pbiIsImZ1bGxOYW1lIjoiWCIsInJvbGUiOiJhZG1pbiJ9."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 401\", () => pm.response.to.have.status(401));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-AUTH-001 | Login admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"an.admin\",\n  \"password\": \"{{demoPassword}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "",
+                  "        pm.test(\"200 and role admin\", () => {",
+                  "          pm.response.to.have.status(200);",
+                  "          pm.expect(pm.response.json().data.role).to.eql(\"admin\");",
+                  "        });",
+                  "        pm.test(\"httpOnly cookie cp_token\", () => {",
+                  "          const c = String(pm.response.headers.get(\"Set-Cookie\") || \"\");",
+                  "          pm.expect(c).to.include(\"cp_token=\");",
+                  "          pm.expect(c.toLowerCase()).to.include(\"httponly\");",
+                  "        });",
+                  "        pm.collectionVariables.set(\"tokenLan\", pm.cookies.get(\"cp_token\") || \"\");",
+                  "      ",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-AUTH-001 | Login manager",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"hoa.ql\",\n  \"password\": \"{{demoPassword}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "",
+                  "        pm.test(\"200 and role manager\", () => {",
+                  "          pm.response.to.have.status(200);",
+                  "          pm.expect(pm.response.json().data.role).to.eql(\"manager\");",
+                  "        });",
+                  "        pm.test(\"httpOnly cookie cp_token\", () => {",
+                  "          const c = String(pm.response.headers.get(\"Set-Cookie\") || \"\");",
+                  "          pm.expect(c).to.include(\"cp_token=\");",
+                  "          pm.expect(c.toLowerCase()).to.include(\"httponly\");",
+                  "        });",
+                  "        pm.collectionVariables.set(\"tokenLan\", pm.cookies.get(\"cp_token\") || \"\");",
+                  "      ",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-AUTH-001 | Login barista",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"minh.pc\",\n  \"password\": \"{{demoPassword}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "",
+                  "        pm.test(\"200 and role barista\", () => {",
+                  "          pm.response.to.have.status(200);",
+                  "          pm.expect(pm.response.json().data.role).to.eql(\"barista\");",
+                  "        });",
+                  "        pm.test(\"httpOnly cookie cp_token\", () => {",
+                  "          const c = String(pm.response.headers.get(\"Set-Cookie\") || \"\");",
+                  "          pm.expect(c).to.include(\"cp_token=\");",
+                  "          pm.expect(c.toLowerCase()).to.include(\"httponly\");",
+                  "        });",
+                  "        pm.collectionVariables.set(\"tokenLan\", pm.cookies.get(\"cp_token\") || \"\");",
+                  "      ",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-AUTH-001 | Login cashier",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"lan.tn\",\n  \"password\": \"{{demoPassword}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "",
+                  "        pm.test(\"200 and role cashier\", () => {",
+                  "          pm.response.to.have.status(200);",
+                  "          pm.expect(pm.response.json().data.role).to.eql(\"cashier\");",
+                  "        });",
+                  "        pm.test(\"httpOnly cookie cp_token\", () => {",
+                  "          const c = String(pm.response.headers.get(\"Set-Cookie\") || \"\");",
+                  "          pm.expect(c).to.include(\"cp_token=\");",
+                  "          pm.expect(c.toLowerCase()).to.include(\"httponly\");",
+                  "        });",
+                  "        pm.collectionVariables.set(\"tokenLan\", pm.cookies.get(\"cp_token\") || \"\");",
+                  "      ",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-AUTH-007 | Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-AUTH-007 | GET /me after logout",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 401\", () => pm.response.to.have.status(401));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-AUTH-008 | Reuse token captured before logout",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenLan}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      if (!pm.collectionVariables.get(\"tokenLan\")) throw new Error(\"token was not captured at login\");",
+                  "    "
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      pm.test(\"old token is rejected after logout (expected 401)\", () => pm.response.to.have.status(401));",
+                  "    "
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Cashier",
+      "item": [
+        {
+          "name": "SETUP login lan.tn",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"lan.tn\",\n  \"password\": \"{{demoPassword}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      pm.test(\"logged in\", () => pm.response.to.have.status(200));",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-PRD-001 | Menu with surcharges",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      const j = pm.response.json();",
+                  "      pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "      pm.test(\"seeded products present\", () => {",
+                  "        const names = j.data.map((p) => p.name);",
+                  "        [\"Cà phê đen\", \"Cà phê sữa\", \"Bạc xỉu\", \"Croissant\"].forEach((n) => pm.expect(names).to.include(n));",
+                  "      });",
+                  "      pm.test(\"surcharges S=0 M=0 L=6000\", () => pm.expect(j.meta.surcharges).to.eql({ S: 0, M: 0, L: 6000 }));",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ORD-001 | Server computes total 96000",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"counter\",\n  \"counterNo\": 1,\n  \"items\": [\n    {\n      \"productId\": 2,\n      \"size\": \"M\",\n      \"qty\": 2\n    },\n    {\n      \"productId\": 3,\n      \"size\": \"L\",\n      \"qty\": 1\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      const d = pm.response.json().data;",
+                  "      pm.test(\"201\", () => pm.response.to.have.status(201));",
+                  "      pm.test(\"total 96000\", () => pm.expect(d.total).to.eql(96000));",
+                  "      pm.test(\"line totals 58000 and 38000\", () => {",
+                  "        pm.expect(d.items.map((i) => i.lineTotal)).to.eql([58000, 38000]);",
+                  "        pm.expect(d.items[1].unitPrice).to.eql(38000);",
+                  "      });",
+                  "      pm.collectionVariables.set(\"orderId1\", d.id);",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ORD-017 | Order detail consistency",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId1}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId1}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      const d = pm.response.json().data;",
+                  "      pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "      pm.test(\"lineTotal = unitPrice × qty\", () => d.items.forEach((i) => pm.expect(i.lineTotal).to.eql(i.unitPrice * i.qty)));",
+                  "      pm.test(\"total = Σ lineTotal\", () => pm.expect(d.total).to.eql(d.items.reduce((s, i) => s + i.lineTotal, 0)));",
+                  "      pm.test(\"cashier is Lê Thị Lan, counter 1, bar pending\", () => {",
+                  "        pm.expect(d.cashierName).to.eql(\"Lê Thị Lan\");",
+                  "        pm.expect(d.counterNo).to.eql(1);",
+                  "        pm.expect(d.barStatus).to.eql(\"pending\");",
+                  "      });",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ORD-002 | Fake client price and total are ignored",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"counter\",\n  \"counterNo\": 1,\n  \"items\": [\n    {\n      \"productId\": 2,\n      \"size\": \"M\",\n      \"qty\": 1,\n      \"price\": 1,\n      \"unitPrice\": 1\n    }\n  ],\n  \"total\": 1\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      pm.test(\"201 and total from DB (29000)\", () => {",
+                  "        pm.response.to.have.status(201);",
+                  "        pm.expect(pm.response.json().data.total).to.eql(29000);",
+                  "      });",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ORD-003 | qty 0",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"counter\",\n  \"counterNo\": 1,\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 0\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ORD-004 | qty -1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"counter\",\n  \"counterNo\": 1,\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": -1\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ORD-005 | qty 1.5",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"counter\",\n  \"counterNo\": 1,\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1.5\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ORD-005 | qty as string",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"counter\",\n  \"counterNo\": 1,\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": \"2\"\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ORD-006 | qty 50",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"counter\",\n  \"counterNo\": 1,\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 50\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      pm.test(\"201 and total 1,250,000\", () => {",
+                  "        pm.response.to.have.status(201);",
+                  "        pm.expect(pm.response.json().data.total).to.eql(1250000);",
+                  "      });",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ORD-007 | qty 51",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"counter\",\n  \"counterNo\": 1,\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 51\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ORD-008 | 30 M + 21 L of one product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"counter\",\n  \"counterNo\": 1,\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 30\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"L\",\n      \"qty\": 21\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      pm.test(\"400 QTY_LIMIT\", () => {",
+                  "        pm.response.to.have.status(400);",
+                  "        pm.expect(pm.response.json().error.code).to.eql(\"QTY_LIMIT\");",
+                  "      });",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ORD-008 | 25 M + 25 L of one product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"counter\",\n  \"counterNo\": 1,\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 25\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"L\",\n      \"qty\": 25\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      pm.test(\"201 total 25×25000 + 25×31000\", () => {",
+                  "        pm.response.to.have.status(201);",
+                  "        pm.expect(pm.response.json().data.total).to.eql(1400000);",
+                  "      });",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ORD-009 | Empty items",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"counter\",\n  \"counterNo\": 1,\n  \"items\": []\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ORD-010 | 31 lines",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"counter\",\n  \"counterNo\": 1,\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ORD-010 | 30 lines",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"counter\",\n  \"counterNo\": 1,\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ORD-011 | Unknown product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"counter\",\n  \"counterNo\": 1,\n  \"items\": [\n    {\n      \"productId\": 999999,\n      \"size\": \"M\",\n      \"qty\": 1\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      pm.test(\"400 UNKNOWN_PRODUCT\", () => {",
+                  "        pm.response.to.have.status(400);",
+                  "        pm.expect(pm.response.json().error.code).to.eql(\"UNKNOWN_PRODUCT\");",
+                  "      });",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SETUP order before sold-out attempt",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"counter\",\n  \"counterNo\": 1,\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      pm.collectionVariables.set(\"codeBefore\", pm.response.json().data.code);",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ORD-012 | Sold-out product with a valid line",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"counter\",\n  \"counterNo\": 1,\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    },\n    {\n      \"productId\": 6,\n      \"size\": \"M\",\n      \"qty\": 1\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      pm.test(\"409 SOLD_OUT\", () => {",
+                  "        pm.response.to.have.status(409);",
+                  "        pm.expect(pm.response.json().error.code).to.eql(\"SOLD_OUT\");",
+                  "      });",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ORD-012 | No order was stored by the rejected request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"counter\",\n  \"counterNo\": 1,\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      const seq = (c) => Number(c.slice(-4));",
+                  "      pm.test(\"next code follows the previous one (no hidden order)\", () => {",
+                  "        pm.response.to.have.status(201);",
+                  "        pm.expect(seq(pm.response.json().data.code)).to.eql(seq(pm.collectionVariables.get(\"codeBefore\")) + 1);",
+                  "      });",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ORD-013 | Size XL",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"counter\",\n  \"counterNo\": 1,\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"size\": \"XL\",\n      \"qty\": 1\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ORD-013 | Channel 'grab'",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"grab\",\n  \"counterNo\": 1,\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ORD-013 | Counter 3",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"counter\",\n  \"counterNo\": 3,\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ORD-014 | Size S at base price",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"counter\",\n  \"counterNo\": 1,\n  \"items\": [\n    {\n      \"productId\": 5,\n      \"size\": \"S\",\n      \"qty\": 1\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      pm.test(\"201 total 39000\", () => {",
+                  "        pm.response.to.have.status(201);",
+                  "        pm.expect(pm.response.json().data.total).to.eql(39000);",
+                  "      });",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ORD-015 | Croissant ordered as size L",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"counter\",\n  \"counterNo\": 1,\n  \"items\": [\n    {\n      \"productId\": 8,\n      \"size\": \"L\",\n      \"qty\": 1\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      pm.test(\"rejected (400) or charged 35000 – never surcharged\", () => {",
+                  "        if (pm.response.code === 400) return;",
+                  "        pm.expect(pm.response.code).to.eql(201);",
+                  "        pm.expect(pm.response.json().data.total, \"pastry must not get the size L surcharge\").to.eql(35000);",
+                  "      });",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ORD-016 | First of two consecutive orders",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"counter\",\n  \"counterNo\": 1,\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      const code = pm.response.json().data.code;",
+                  "      const vnDate = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10).replace(/-/g, \"\");",
+                  "      pm.test(\"format CP-YYYYMMDD-NNNN with today's Vietnam date\", () => pm.expect(code).to.match(new RegExp(`^CP-${vnDate}-\\\\d{4}$`)));",
+                  "      pm.collectionVariables.set(\"codeA\", code);",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ORD-016 | Second of two consecutive orders",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"counter\",\n  \"counterNo\": 1,\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      const a = pm.collectionVariables.get(\"codeA\");",
+                  "      const b = pm.response.json().data.code;",
+                  "      pm.test(\"second code = first + 1, same day\", () => {",
+                  "        pm.expect(b.slice(0, 12)).to.eql(a.slice(0, 12));",
+                  "        pm.expect(Number(b.slice(-4))).to.eql(Number(a.slice(-4)) + 1);",
+                  "      });",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ORD-018 | Unknown order id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "999999"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 404\", () => pm.response.to.have.status(404));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ORD-018 | Malformed order id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "abc"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-SEC-001 | Cashier lists orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders?from=2026-12-01&to=2026-12-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-12-01"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 403\", () => pm.response.to.have.status(403));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-SEC-001 | Cashier reads report summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/summary?from=2026-12-01&to=2026-12-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "summary"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-12-01"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 403\", () => pm.response.to.have.status(403));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-SEC-001 | Cashier reads cashier list",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/cashiers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "cashiers"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 403\", () => pm.response.to.have.status(403));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-SEC-002 | Cashier patches product price",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "1"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"basePrice\": 1000\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 403\", () => pm.response.to.have.status(403));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-SEC-002 | Cashier creates product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Hack\",\n  \"categoryId\": 1,\n  \"basePrice\": 1000\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 403\", () => pm.response.to.have.status(403));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-SEC-002 | Cashier reads price history",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/1/price-history",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "1",
+                "price-history"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 403\", () => pm.response.to.have.status(403));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-SEC-004 | Cashier reads bar queue",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bar/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bar",
+                "orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 403\", () => pm.response.to.have.status(403));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-SEC-004 | Cashier changes bar status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bar/orders/{{orderId1}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bar",
+                "orders",
+                "{{orderId1}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"done\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 403\", () => pm.response.to.have.status(403));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SETUP order for bar tests",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"shopeefood\",\n  \"counterNo\": 2,\n  \"items\": [\n    {\n      \"productId\": 7,\n      \"size\": \"L\",\n      \"qty\": 2\n    },\n    {\n      \"productId\": 8,\n      \"size\": \"M\",\n      \"qty\": 1\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      pm.collectionVariables.set(\"barOrderId\", pm.response.json().data.id);",
+                  "    "
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Manager",
+      "item": [
+        {
+          "name": "SETUP login hoa.ql",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"hoa.ql\",\n  \"password\": \"{{demoPassword}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      pm.test(\"logged in\", () => pm.response.to.have.status(200));",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-SEC-002 | Manager patches product price",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "1"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"basePrice\": 1000\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 403\", () => pm.response.to.have.status(403));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-SEC-002 | Manager creates product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Hack\",\n  \"categoryId\": 1,\n  \"basePrice\": 1000\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 403\", () => pm.response.to.have.status(403));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-SEC-002 | Price of product 1 is unchanged",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      pm.test(\"Cà phê đen still 25000\", () => pm.expect(pm.response.json().data.find((p) => p.id === 1).basePrice).to.eql(25000));",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-SEC-005 | Manager lists orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders?from=2026-12-01&to=2026-12-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-12-01"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-SEC-005 | Manager reads report summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/summary?from=2026-12-01&to=2026-12-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "summary"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-12-01"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-SEC-009 | SQL injection in q",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders?from=2026-12-01&to=2026-12-31&q=' OR 1=1 --",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-12-01"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31"
+                },
+                {
+                  "key": "q",
+                  "value": "' OR 1=1 --"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      pm.test(\"not 500 and no rows leaked\", () => {",
+                  "        pm.expect(pm.response.code).to.be.oneOf([200, 400]);",
+                  "        if (pm.response.code === 200) pm.expect(pm.response.json().meta.total).to.eql(0);",
+                  "      });",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-SEC-009 | SQL injection in channel",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders?from=2026-12-01&to=2026-12-31&channel=counter' OR '1'='1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-12-01"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31"
+                },
+                {
+                  "key": "channel",
+                  "value": "counter' OR '1'='1"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-HIS-002 | Filter channel grabfood",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders?from=2026-12-04&to=2026-12-10&channel=grabfood&pageSize=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-12-04"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-10"
+                },
+                {
+                  "key": "channel",
+                  "value": "grabfood"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "100"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      const rows = pm.response.json().data;",
+                  "      pm.test(\"rows returned and all grabfood\", () => {",
+                  "        pm.expect(rows.length).to.be.above(0);",
+                  "        rows.forEach((r) => pm.expect(r.channel).to.eql(\"grabfood\"));",
+                  "      });",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-HIS-002 | Filter cashier 3",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders?from=2026-12-04&to=2026-12-10&cashierId=3&pageSize=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-12-04"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-10"
+                },
+                {
+                  "key": "cashierId",
+                  "value": "3"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "100"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      const rows = pm.response.json().data;",
+                  "      pm.test(\"rows returned and all by Lê Thị Lan\", () => {",
+                  "        pm.expect(rows.length).to.be.above(0);",
+                  "        rows.forEach((r) => pm.expect(r.cashierName).to.eql(\"Lê Thị Lan\"));",
+                  "      });",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-HIS-003 | Search part of code",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders?from=2026-12-04&to=2026-12-10&q=20261205-000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-12-04"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-10"
+                },
+                {
+                  "key": "q",
+                  "value": "20261205-000"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      const j = pm.response.json();",
+                  "      pm.test(\"9 matches (0001–0009), all containing the text\", () => {",
+                  "        pm.expect(j.meta.total).to.eql(9);",
+                  "        j.data.forEach((r) => pm.expect(r.code).to.include(\"20261205-000\"));",
+                  "      });",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-HIS-004 | pageSize 100",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders?from=2026-12-04&to=2026-12-10&pageSize=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-12-04"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-10"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "100"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      pm.test(\"200 with 100 rows\", () => {",
+                  "        pm.response.to.have.status(200);",
+                  "        pm.expect(pm.response.json().data.length).to.eql(100);",
+                  "      });",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-HIS-004 | pageSize 101",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders?from=2026-12-04&to=2026-12-10&pageSize=101",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-12-04"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-10"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "101"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-HIS-004 | page 9999",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders?from=2026-12-04&to=2026-12-10&page=9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-12-04"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-10"
+                },
+                {
+                  "key": "page",
+                  "value": "9999"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      pm.test(\"200 with empty data\", () => {",
+                  "        pm.response.to.have.status(200);",
+                  "        pm.expect(pm.response.json().data).to.eql([]);",
+                  "      });",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-HIS-005 | Date in dd/mm/yyyy",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders?from=10/12/2026&to=2026-12-10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "10/12/2026"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-10"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-HIS-005 | from later than to",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders?from=2026-12-10&to=2026-12-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-12-10"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-01"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      pm.test(\"400 (consistent with reports)\", () => pm.response.to.have.status(400));",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-RPT-007 | Report from later than to",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/summary?from=2026-12-10&to=2026-12-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "summary"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-12-10"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-01"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Admin",
+      "item": [
+        {
+          "name": "SETUP login an.admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"an.admin\",\n  \"password\": \"{{demoPassword}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      pm.test(\"logged in\", () => pm.response.to.have.status(200));",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-PRD-002 | Create product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{qaName}}\",\n  \"categoryId\": 2,\n  \"basePrice\": 41000\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      pm.collectionVariables.set(\"qaName\", `QA Trà vải ${Date.now()}`);",
+                  "    "
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      const d = pm.response.json().data;",
+                  "      pm.test(\"201, available by default, correct price\", () => {",
+                  "        pm.response.to.have.status(201);",
+                  "        pm.expect(d.isAvailable).to.eql(true);",
+                  "        pm.expect(d.basePrice).to.eql(41000);",
+                  "        pm.expect(d.categoryName).to.eql(\"Trà\");",
+                  "      });",
+                  "      pm.collectionVariables.set(\"qaProductId\", d.id);",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-PRD-002 | New product is on the menu",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      const id = Number(pm.collectionVariables.get(\"qaProductId\"));",
+                  "      pm.test(\"listed\", () => pm.expect(pm.response.json().data.some((p) => p.id === id)).to.eql(true));",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-PRD-003 | Duplicate name",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{qaName}}\",\n  \"categoryId\": 2,\n  \"basePrice\": 41000\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      pm.test(\"409 DUPLICATE\", () => {",
+                  "        pm.response.to.have.status(409);",
+                  "        pm.expect(pm.response.json().error.code).to.eql(\"DUPLICATE\");",
+                  "      });",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-PRD-004 | Price 0",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"QA invalid price 0\",\n  \"categoryId\": 1,\n  \"basePrice\": 0\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-PRD-004 | Price -1000",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"QA invalid price -1000\",\n  \"categoryId\": 1,\n  \"basePrice\": -1000\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-PRD-004 | Price 1500.5",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"QA invalid price 1500.5\",\n  \"categoryId\": 1,\n  \"basePrice\": 1500.5\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-PRD-004 | Price string '30000'",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"QA invalid price string '30000'\",\n  \"categoryId\": 1,\n  \"basePrice\": \"30000\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-PRD-006 | Name empty",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"categoryId\": 1,\n  \"basePrice\": 30000\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-PRD-006 | Name spaces only",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"   \",\n  \"categoryId\": 1,\n  \"basePrice\": 30000\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-PRD-006 | Name 101 chars",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ\",\n  \"categoryId\": 1,\n  \"basePrice\": 30000\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-PRD-007 | Unknown category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"QA unknown category\",\n  \"categoryId\": 9999,\n  \"basePrice\": 30000\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      pm.test(\"400, not 500\", () => pm.response.to.have.status(400));",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-PRD-008 | Change price 41000 → 43000",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{qaProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{qaProductId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"basePrice\": 43000\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-PRD-008 | Price history records the change",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{qaProductId}}/price-history",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{qaProductId}}",
+                "price-history"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      const h = pm.response.json().data[0];",
+                  "      pm.test(\"newest entry 41000 → 43000 by Nguyễn Văn An\", () => {",
+                  "        pm.expect(h.oldPrice).to.eql(41000);",
+                  "        pm.expect(h.newPrice).to.eql(43000);",
+                  "        pm.expect(h.changedBy).to.eql(\"Nguyễn Văn An\");",
+                  "      });",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-PRD-005 | Price 10,000,001",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{qaProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{qaProductId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"basePrice\": 10000001\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-PRD-005 | Price 10,000,000",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{qaProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{qaProductId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"basePrice\": 10000000\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SETUP restore price 43000",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{qaProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{qaProductId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"basePrice\": 43000\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SETUP mark product sold out",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{qaProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{qaProductId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isAvailable\": false\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-PRD-009 | Price-only PATCH keeps item sold out",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{qaProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{qaProductId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"basePrice\": 44000\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      pm.test(\"200 and isAvailable still false\", () => {",
+                  "        pm.response.to.have.status(200);",
+                  "        pm.expect(pm.response.json().data.isAvailable).to.eql(false);",
+                  "      });",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SETUP make product available again",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{qaProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{qaProductId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isAvailable\": true\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-PRD-010 | Empty PATCH",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{qaProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{qaProductId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-PRD-010 | Unknown product",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "999999"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"basePrice\": 30000\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 404\", () => pm.response.to.have.status(404));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-PRD-012 | Rename to an existing name",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{qaProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{qaProductId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Cà phê đen\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 409\", () => pm.response.to.have.status(409));",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Barista",
+      "item": [
+        {
+          "name": "SETUP login minh.pc",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"minh.pc\",\n  \"password\": \"{{demoPassword}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      pm.test(\"logged in\", () => pm.response.to.have.status(200));",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-SEC-003 | Barista creates order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"counter\",\n  \"counterNo\": 1,\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"size\": \"M\",\n      \"qty\": 1\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 403\", () => pm.response.to.have.status(403));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-SEC-003 | Barista opens order detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId1}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId1}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 403\", () => pm.response.to.have.status(403));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-BAR-001 | New order is pending with items",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bar/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bar",
+                "orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      const id = Number(pm.collectionVariables.get(\"barOrderId\"));",
+                  "      const t = pm.response.json().data.pending.find((o) => o.id === id);",
+                  "      pm.test(\"order in pending list\", () => pm.expect(t).to.be.an(\"object\"));",
+                  "      pm.test(\"items with size and qty\", () => {",
+                  "        pm.expect(t.items).to.deep.include({ productName: \"Matcha đá xay\", size: \"L\", qty: 2 });",
+                  "        pm.expect(t.channel).to.eql(\"shopeefood\");",
+                  "      });",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-BAR-002 | Mark done",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bar/orders/{{barOrderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bar",
+                "orders",
+                "{{barOrderId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"done\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      const d = pm.response.json().data;",
+                  "      pm.test(\"done with barDoneAt\", () => {",
+                  "        pm.expect(d.barStatus).to.eql(\"done\");",
+                  "        pm.expect(d.barDoneAt).to.be.a(\"string\");",
+                  "      });",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-BAR-002 | Undo",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bar/orders/{{barOrderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bar",
+                "orders",
+                "{{barOrderId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"pending\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "      const d = pm.response.json().data;",
+                  "      pm.test(\"pending with barDoneAt null\", () => {",
+                  "        pm.expect(d.barStatus).to.eql(\"pending\");",
+                  "        pm.expect(d.barDoneAt).to.eql(null);",
+                  "      });",
+                  "    "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-BAR-003 | Invalid status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bar/orders/{{barOrderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bar",
+                "orders",
+                "{{barOrderId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"cooking\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-BAR-003 | Unknown order",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bar/orders/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bar",
+                "orders",
+                "999999"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"done\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 404\", () => pm.response.to.have.status(404));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SETUP logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

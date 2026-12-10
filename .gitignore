@@ -1,0 +1,16 @@
+node_modules/
+dist/
+build/
+.env
+.env.*
+!.env.example
+
+# Claude Code: cấu hình cá nhân không commit
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Chứa mật khẩu DB của SQLTools
+.vscode/settings.json
+
+# File phiên SQLTools (nháp cá nhân)
+*.session.sql
