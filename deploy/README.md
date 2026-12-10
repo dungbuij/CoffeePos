@@ -10,12 +10,13 @@ Workflow: [.github/workflows/ci-cd.yml](../.github/workflows/ci-cd.yml)
 ## Kiến trúc trên VPS
 
 ```
-Internet :80 ─► nginx ─► 127.0.0.1:3100  coffeepos-web (Next.js standalone)
+Internet :8080 ─► nginx ─► 127.0.0.1:3100  coffeepos-web (Next.js standalone)
                                  │  /api/* (rewrite)
                                  ▼
                          127.0.0.1:4100  coffeepos-api (Express) ─► PostgreSQL 127.0.0.1:5432
 ```
 
+- VPS hiện tại: cổng 80 đã có app khác (Docker `caulong-web`) nên CoffeePOS dùng **cổng 8080** → http://160.30.44.17:8080.
 - Mã chạy ở `/opt/coffeepos/releases/<commit-sha>`, `/opt/coffeepos/current` là symlink tới bản đang chạy; giữ 5 bản gần nhất.
 - Service chạy bằng user hệ thống `coffeepos` (không có shell). GitHub Actions SSH vào bằng user `deploy`, chỉ được `sudo systemctl restart coffeepos-api|coffeepos-web`.
 - Biến môi trường API: `/etc/coffeepos/api.env` (root:deploy, 640) — tạo trên VPS, **không** nằm trong repo hay GitHub.
@@ -41,10 +42,10 @@ ssh-keygen -t ed25519 -N "" -C "github-actions-coffeepos" -f ~/.ssh/coffeepos_de
 ```bash
 scp -i ~/.ssh/coffeepos_vps deploy/setup-server.sh root@<VPS_IP>:/root/
 ssh -i ~/.ssh/coffeepos_vps root@<VPS_IP> \
-  "DEPLOY_PUBKEY='$(cat ~/.ssh/coffeepos_deploy.pub)' SERVER_NAME=_ bash /root/setup-server.sh"
+  "DEPLOY_PUBKEY='$(cat ~/.ssh/coffeepos_deploy.pub)' SERVER_NAME=_ LISTEN_PORT=8080 bash /root/setup-server.sh"
 ```
 
-Script cài Node.js 24 + nginx, tạo user `coffeepos`/`deploy`, `/etc/coffeepos/api.env` (lấy mật khẩu DB từ `/root/coffeepos-db.env`, sinh `JWT_SECRET`), systemd unit, sudoers, site nginx cổng 80 và mở cổng 80 trên ufw nếu ufw đang bật.
+Script cài Node.js 24 + nginx, tạo user `coffeepos`/`deploy`, `/etc/coffeepos/api.env` (lấy mật khẩu DB từ `/root/coffeepos-db.env`, sinh `JWT_SECRET`), systemd unit, sudoers, site nginx ở cổng `LISTEN_PORT` (mặc định 80) và mở cổng đó trên ufw nếu ufw đang bật.
 
 ### 3. Khai báo trên GitHub
 
@@ -55,8 +56,8 @@ Script cài Node.js 24 + nginx, tạo user `coffeepos`/`deploy`, `/etc/coffeepos
 | Secret | `VPS_HOST` | IP hoặc domain của VPS |
 | Secret | `VPS_USER` | `deploy` |
 | Secret | `VPS_SSH_KEY` | Nội dung file `~/.ssh/coffeepos_deploy` (private key) |
-| Secret | `VPS_KNOWN_HOSTS` | Kết quả `ssh-keyscan -t ed25519 <VPS_IP>` — đối chiếu fingerprint với `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` trên VPS |
-| Variable | `APP_URL` | `http://<VPS_IP>` (link hiện ở trang Actions) |
+| Secret | `VPS_KNOWN_HOSTS` | Dòng `<VPS_IP> <loại-key> <key>` lấy từ `/etc/ssh/ssh_host_*_key.pub` trên VPS (VPS này chỉ có RSA; `ssh-keyscan` bị chặn). Đối chiếu fingerprint với known_hosts máy cá nhân |
+| Variable | `APP_URL` | `http://<VPS_IP>:8080` (link hiện ở trang Actions) |
 
 Hoặc bằng `gh`:
 
@@ -64,8 +65,9 @@ Hoặc bằng `gh`:
 gh secret set VPS_HOST --env production --body "<VPS_IP>"
 gh secret set VPS_USER --env production --body "deploy"
 gh secret set VPS_SSH_KEY --env production < ~/.ssh/coffeepos_deploy
-ssh-keyscan -t ed25519 <VPS_IP> | gh secret set VPS_KNOWN_HOSTS --env production
-gh variable set APP_URL --env production --body "http://<VPS_IP>"
+ssh -i ~/.ssh/coffeepos_vps root@<VPS_IP> 'cat /etc/ssh/ssh_host_rsa_key.pub' \
+  | awk '{print "<VPS_IP> "$1" "$2}' | gh secret set VPS_KNOWN_HOSTS --env production
+gh variable set APP_URL --env production --body "http://<VPS_IP>:8080"
 ```
 
 ### 4. Deploy
@@ -78,7 +80,7 @@ Cookie đăng nhập đang để `COOKIE_SECURE=false` vì truy cập bằng HTT
 
 ```bash
 apt-get install -y certbot python3-certbot-nginx
-SERVER_NAME=pos.example.com COOKIE_SECURE=true DEPLOY_PUBKEY='...' bash /root/setup-server.sh
+SERVER_NAME=pos.example.com LISTEN_PORT=8080 COOKIE_SECURE=true DEPLOY_PUBKEY='...' bash /root/setup-server.sh
 certbot --nginx -d pos.example.com
 systemctl restart coffeepos-api
 ```

@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Chuẩn bị VPS (Ubuntu/Debian) để GitHub Actions deploy CoffeePOS. Chạy bằng root, chạy lại nhiều lần vẫn an toàn:
-#   DEPLOY_PUBKEY="ssh-ed25519 AAAA... github-actions" SERVER_NAME=_ bash setup-server.sh
+#   DEPLOY_PUBKEY="ssh-ed25519 AAAA... github-actions" SERVER_NAME=_ LISTEN_PORT=80 bash setup-server.sh
 # Yêu cầu: PostgreSQL + /root/coffeepos-db.env đã có (từ db/setup-vps.sh).
 set -euo pipefail
 
 NODE_MAJOR=24
 SERVER_NAME="${SERVER_NAME:-_}"          # domain nếu có, "_" = nhận mọi host (truy cập bằng IP)
+LISTEN_PORT="${LISTEN_PORT:-80}"         # đổi nếu cổng 80 đã có app khác dùng
 COOKIE_SECURE="${COOKIE_SECURE:-false}"  # đổi thành true sau khi bật HTTPS
 APP_DIR=/opt/coffeepos
 CONF_DIR=/etc/coffeepos
@@ -15,7 +16,7 @@ DB_ENV=/root/coffeepos-db.env
 [[ -n "${DEPLOY_PUBKEY:-}" ]] || { echo "Thiếu DEPLOY_PUBKEY (public key của GitHub Actions)" >&2; exit 1; }
 [[ -f "$DB_ENV" ]] || { echo "Không thấy $DB_ENV — chạy db/setup-vps.sh trước" >&2; exit 1; }
 
-echo "==> Gói hệ thống: Node.js $NODE_MAJOR, nginx, rsync"
+echo "==> Gói hệ thống: Node.js $NODE_MAJOR, nginx"
 if ! command -v node >/dev/null || [[ "$(node -p 'process.versions.node.split(".")[0]')" != "$NODE_MAJOR" ]]; then
   apt-get update -qq
   apt-get install -y -qq ca-certificates curl gnupg
@@ -25,7 +26,14 @@ if ! command -v node >/dev/null || [[ "$(node -p 'process.versions.node.split(".
   apt-get update -qq
   apt-get install -y -qq nodejs
 fi
-command -v nginx >/dev/null || { apt-get update -qq; apt-get install -y -qq nginx; }
+if ! command -v nginx >/dev/null; then
+  # Không cho nginx tự khởi động lúc cài: site mặc định nghe cổng 80, có thể đang bị app khác chiếm làm apt báo lỗi.
+  printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d && chmod +x /usr/sbin/policy-rc.d
+  trap 'rm -f /usr/sbin/policy-rc.d' EXIT
+  apt-get update -qq
+  apt-get install -y -qq nginx
+  rm -f /usr/sbin/policy-rc.d
+fi
 node -v
 
 echo "==> User: coffeepos (chạy app), deploy (GitHub Actions)"
@@ -118,11 +126,11 @@ EOF
 chmod 440 /etc/sudoers.d/coffeepos-deploy
 visudo -cf /etc/sudoers.d/coffeepos-deploy
 
-echo "==> nginx (cổng 80 → web 127.0.0.1:3100)"
+echo "==> nginx (cổng $LISTEN_PORT → web 127.0.0.1:3100)"
 cat > /etc/nginx/sites-available/coffeepos <<EOF
 server {
-    listen 80;
-    listen [::]:80;
+    listen $LISTEN_PORT;
+    listen [::]:$LISTEN_PORT;
     server_name $SERVER_NAME;
     client_max_body_size 1m;
     server_tokens off;
@@ -144,14 +152,15 @@ server {
 }
 EOF
 ln -sfn /etc/nginx/sites-available/coffeepos /etc/nginx/sites-enabled/coffeepos
-# Trang mặc định của Ubuntu chiếm cổng 80 → tắt nếu đang bật.
+# Trang mặc định của Ubuntu nghe cổng 80 → tắt để không tranh cổng với app khác.
 [[ -L /etc/nginx/sites-enabled/default ]] && rm -f /etc/nginx/sites-enabled/default
 nginx -t
-systemctl reload nginx || systemctl restart nginx
+systemctl enable nginx >/dev/null
+systemctl reload nginx 2>/dev/null || systemctl restart nginx
 
 if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then
-  echo "==> ufw: mở cổng 80"
-  ufw allow 80/tcp >/dev/null
+  echo "==> ufw: mở cổng $LISTEN_PORT"
+  ufw allow "$LISTEN_PORT/tcp" >/dev/null
 fi
 
 echo

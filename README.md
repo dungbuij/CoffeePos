@@ -178,7 +178,7 @@ Chi tiết endpoint: [.claude/docs/api-spec.md](.claude/docs/api-spec.md). Luậ
 ## CI/CD (GitHub Actions)
 
 - Mỗi pull request: chạy typecheck, lint, test và build cho cả server lẫn web.
-- Push vào `main`: deploy lên VPS qua SSH. Web chạy sau nginx ở cổng 80, API chỉ nghe 127.0.0.1. Nếu bản mới không khởi động được thì tự quay về bản trước.
+- Push vào `main`: deploy lên VPS qua SSH. Web chạy sau nginx (http://160.30.44.17:8080, vì cổng 80 đã có app khác), API chỉ nghe 127.0.0.1. Nếu bản mới không khởi động được thì tự quay về bản trước.
 - Thiết lập VPS và secrets: [deploy/README.md](deploy/README.md).
 
 ## Trả lời câu hỏi của chủ quán
