@@ -2,20 +2,25 @@ import type { PoolClient } from "pg";
 import { query, withTransaction } from "../db.js";
 import { ApiError } from "../http.js";
 import type { CreateOrderInput } from "../validation.js";
-import { priceOrder, type ProductPrice, type Size } from "./pricing.js";
+import { NO_SIZE_CATEGORIES, priceOrder, type ProductPrice, type Size } from "./pricing.js";
 
 const VN_TZ = "Asia/Ho_Chi_Minh";
 
 async function loadPricing(client: PoolClient, productIds: number[]) {
-  const products = await client.query<{ id: number; name: string; base_price: number; is_available: boolean }>(
-    "SELECT id, name, base_price, is_available FROM products WHERE id = ANY($1::int[])",
-    [productIds],
+  const products = await client.query<{ id: number; name: string; base_price: number; is_available: boolean; has_sizes: boolean }>(
+    `SELECT p.id, p.name, p.base_price, p.is_available, c.name <> ALL($2::text[]) AS has_sizes
+     FROM products p JOIN categories c ON c.id = p.category_id
+     WHERE p.id = ANY($1::int[])`,
+    [productIds, NO_SIZE_CATEGORIES],
   );
   const surchargeRows = await client.query<{ size: Size; surcharge: number }>("SELECT size, surcharge FROM size_surcharges");
   const surcharges = { S: 0, M: 0, L: 0 } as Record<Size, number>;
   for (const r of surchargeRows.rows) surcharges[r.size] = r.surcharge;
   const map = new Map<number, ProductPrice>(
-    products.rows.map((p) => [p.id, { id: p.id, name: p.name, basePrice: p.base_price, isAvailable: p.is_available }]),
+    products.rows.map((p) => [
+      p.id,
+      { id: p.id, name: p.name, basePrice: p.base_price, isAvailable: p.is_available, hasSizes: p.has_sizes },
+    ]),
   );
   return { map, surcharges };
 }

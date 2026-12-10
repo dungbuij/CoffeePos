@@ -9,7 +9,7 @@
 ## Menu
 - Mỗi món thuộc một danh mục: Cà phê, Trà, Đá xay hoặc Bánh.
 - Món nước có 3 size: **S** và **M** bán theo giá gốc, **L** = giá gốc + **6.000đ**. Phụ thu nằm trong bảng `size_surcharges`.
-- Món thuộc danh mục **Bánh** không có size, luôn bán theo giá gốc và ghi nhận là size M.
+- Món thuộc danh mục **Bánh** không có size, luôn bán theo giá gốc và ghi nhận là size M. **Server tự áp dụng** luật này: size client gửi cho bánh bị bỏ qua, nên không bao giờ cộng phụ thu (`NO_SIZE_CATEGORIES` trong `server/src/services/pricing.ts`, khớp `web/src/lib/cart.ts`).
 - Kênh bán: `counter` (tại quầy, mặc định), `grabfood`, `shopeefood`.
 - Món có trạng thái `available` hoặc `sold_out`. Món hết hàng không được đặt (lỗi `SOLD_OUT`, 409).
 - Chỉ **admin** được thêm món và sửa giá. Mỗi lần đổi giá, trigger ghi vào `product_price_history` gồm giá cũ, giá mới, người sửa và thời điểm.

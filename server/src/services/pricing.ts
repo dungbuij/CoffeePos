@@ -3,11 +3,17 @@ import { MAX_QTY_PER_PRODUCT } from "../validation.js";
 
 export type Size = "S" | "M" | "L";
 
+/** Danh mục bán không theo size (khớp web/src/lib/cart.ts). */
+export const NO_SIZE_CATEGORIES: readonly string[] = ["Bánh"];
+/** Size ghi nhận cho món không có size: luôn giá gốc. */
+export const NO_SIZE: Size = "M";
+
 export interface ProductPrice {
   id: number;
   name: string;
   basePrice: number;
   isAvailable: boolean;
+  hasSizes: boolean;
 }
 
 export interface OrderLineInput {
@@ -52,11 +58,13 @@ export function priceOrder(
     }
     qtyPerProduct.set(product.id, sum);
 
-    const unitPrice = product.basePrice + surcharges[line.size];
+    // Không tin size client gửi cho món không có size, nếu không bánh "size L" sẽ bị cộng phụ thu (BUG-002).
+    const size = product.hasSizes ? line.size : NO_SIZE;
+    const unitPrice = product.basePrice + surcharges[size];
     return {
       productId: product.id,
       productName: product.name,
-      size: line.size,
+      size,
       qty: line.qty,
       unitPrice,
       lineTotal: unitPrice * line.qty,

@@ -4,9 +4,10 @@ import { createOrderSchema } from "../validation.js";
 import { priceOrder, type ProductPrice } from "./pricing.js";
 
 const products = new Map<number, ProductPrice>([
-  [1, { id: 1, name: "Cà phê sữa", basePrice: 29000, isAvailable: true }],
-  [2, { id: 2, name: "Bạc xỉu", basePrice: 32000, isAvailable: true }],
-  [3, { id: 3, name: "Trà sen vàng", basePrice: 42000, isAvailable: false }],
+  [1, { id: 1, name: "Cà phê sữa", basePrice: 29000, isAvailable: true, hasSizes: true }],
+  [2, { id: 2, name: "Bạc xỉu", basePrice: 32000, isAvailable: true, hasSizes: true }],
+  [3, { id: 3, name: "Trà sen vàng", basePrice: 42000, isAvailable: false, hasSizes: true }],
+  [4, { id: 4, name: "Croissant", basePrice: 35000, isAvailable: true, hasSizes: false }],
 ]);
 const surcharges = { S: 0, M: 0, L: 6000 };
 
@@ -91,6 +92,27 @@ describe("priceOrder — tính tiền theo giá trong DB", () => {
     );
     expect(r.lines).toHaveLength(2);
   });
+
+  // BUG-002: client gửi size L cho bánh từng bị cộng 6.000đ (41.000đ thay vì 35.000đ).
+  it.each(["S", "M", "L"] as const)("bánh (không có size) gửi size %s vẫn tính giá gốc và ghi nhận size M", (size) => {
+    const r = priceOrder([{ productId: 4, size, qty: 2 }], products, surcharges);
+    expect(r.lines[0]).toMatchObject({ size: "M", unitPrice: 35000, lineTotal: 70000 });
+    expect(r.total).toBe(70000);
+  });
+
+  it("bánh vẫn tính chung giới hạn 50 cái khi client gửi nhiều size", () =>
+    expectApiError(
+      () =>
+        priceOrder(
+          [
+            { productId: 4, size: "M", qty: 30 },
+            { productId: 4, size: "L", qty: 21 },
+          ],
+          products,
+          surcharges,
+        ),
+      "QTY_LIMIT",
+    ));
 
   it("từ chối 51 ly một món khi gộp nhiều size", () =>
     expectApiError(
