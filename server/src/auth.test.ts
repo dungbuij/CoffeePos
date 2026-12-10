@@ -4,9 +4,26 @@ process.env.DATABASE_URL = "postgresql://khong-dung@127.0.0.1:1/test";
 
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import jwt from "jsonwebtoken";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "./app.js";
 import { signToken, type Role } from "./auth.js";
+
+// Thay bảng revoked_tokens bằng Set trong bộ nhớ để test không cần DB.
+const sessions = vi.hoisted(() => ({ revoked: new Set<string>(), failLookup: false }));
+vi.mock("./services/sessions.js", () => ({
+  isRevoked: async (jti: string) => {
+    if (sessions.failLookup) throw new Error("DB down");
+    return sessions.revoked.has(jti);
+  },
+  revokeToken: async (jti: string) => {
+    sessions.revoked.add(jti);
+  },
+}));
+beforeEach(() => {
+  sessions.revoked.clear();
+  sessions.failLookup = false;
+});
 
 let server: Server;
 let base: string;
@@ -71,5 +88,41 @@ describe("phân quyền API", () => {
 
   it("thu ngân không vào được màn quầy pha → 403", async () => {
     expect((await call("GET", "/api/bar/orders", "cashier")).status).toBe(403);
+  });
+});
+
+describe("đăng xuất thu hồi token (BUG-001)", () => {
+  const me = (token: string) => fetch(base + "/api/auth/me", { headers: { authorization: `Bearer ${token}` } });
+  const logout = (headers: Record<string, string> = {}) => fetch(base + "/api/auth/logout", { method: "POST", headers });
+
+  it("token đã đăng xuất không dùng lại được, kể cả gửi dạng Bearer", async () => {
+    const token = tokenFor("cashier");
+    expect((await me(token)).status).toBe(200);
+    expect((await logout({ cookie: `cp_token=${token}` })).status).toBe(200);
+    expect((await me(token)).status).toBe(401);
+  });
+
+  it("đăng xuất chỉ thu hồi phiên đó, phiên ở quầy khác vẫn dùng được", async () => {
+    const quay1 = tokenFor("cashier");
+    const quay2 = tokenFor("cashier");
+    await logout({ authorization: `Bearer ${quay1}` });
+    expect((await me(quay1)).status).toBe(401);
+    expect((await me(quay2)).status).toBe(200);
+  });
+
+  it("token cũ không có jti (cấp trước bản sửa) bị từ chối", async () => {
+    const legacy = jwt.sign({ id: 1, username: "u", fullName: "U", role: "cashier" }, process.env.JWT_SECRET!, { expiresIn: 60 });
+    expect((await me(legacy)).status).toBe(401);
+  });
+
+  it("đăng xuất khi không có hoặc có token hỏng vẫn trả 200", async () => {
+    expect((await logout()).status).toBe(200);
+    expect((await logout({ authorization: "Bearer abc.def.ghi" })).status).toBe(200);
+    expect(sessions.revoked.size).toBe(0);
+  });
+
+  it("không kiểm tra được danh sách thu hồi thì từ chối, không cho qua", async () => {
+    sessions.failLookup = true;
+    expect((await me(tokenFor("cashier"))).status).toBe(500);
   });
 });

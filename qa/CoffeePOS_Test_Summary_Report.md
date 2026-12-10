@@ -140,7 +140,7 @@ Các module dưới đây có trong prompt QA nhưng **không tồn tại** tron
 | Nguyên nhân (đọc code) | JWT không lưu trạng thái. Đăng xuất chỉ xoá cookie trên trình duyệt, token còn hiệu lực tới hết 12 giờ |
 | Ảnh hưởng | Token bị lộ (máy dùng chung ở quầy, log, proxy) vẫn tạo được đơn trong tối đa 12 giờ sau khi nhân viên đã đăng xuất |
 | Bằng chứng | `reports/newman.json`, mục "1. Authentication / TC-AUTH-008" |
-| Trạng thái | Open |
+| Trạng thái | **Fixed, đã retest.** Sửa trên nhánh `fix/revoke-token-on-logout`. Mỗi token có `jti`; khi đăng xuất, `jti` được lưu vào bảng `revoked_tokens` (migration `db/migrations/001_revoked_tokens.sql`) và mọi request đều kiểm tra bảng này. Retest ngày 11/12/2026 trên `coffeepos_test`: TC-AUTH-008 Pass (401). Chạy lại 103 request: **114/114 assertion Pass** |
 
 ### BUG-003: API lịch sử đơn chấp nhận ngày bắt đầu sau ngày kết thúc
 
@@ -196,7 +196,7 @@ Không sửa code nghiệp vụ nào. Theo vai trò QA, các lỗi chỉ đượ
 
 1. ~~Sửa BUG-002~~: đã sửa trên nhánh `fix/pastry-size-surcharge`, đã retest (xem mục 5).
 2. ~~Sửa BUG-003~~: đã sửa trên nhánh `fix/order-list-date-range`, đã retest (xem mục 5).
-3. Quyết định cách xử lý BUG-001. Ví dụ: lưu danh sách token đã thu hồi, hoặc thêm `token_version` cho user, hoặc rút thời hạn token kèm refresh token.
+3. ~~Sửa BUG-001~~: đã sửa trên nhánh `fix/revoke-token-on-logout` bằng danh sách token thu hồi, đã retest (xem mục 5).
 4. Bổ sung idempotency key cho `POST /api/orders` để chặn tính tiền 2 lần (TC-ORD-020).
 5. Ở đợt sau, chạy nốt 67 test case còn lại trên `coffeepos_test`, theo thứ tự ưu tiên:
    - Critical: TC-PAY-004, TC-PAY-006, TC-ORD-019, TC-ORD-020, TC-RPT-001, TC-DB-*;

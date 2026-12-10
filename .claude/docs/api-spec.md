@@ -10,6 +10,9 @@ Server: `server/` (Express 5 + TypeScript), mặc định `http://localhost:4100
 Response luôn có dạng `{ "data": ..., "error": null | { "code", "message", "details"? }, "meta": {...} }`.
 
 Xác thực: JWT nằm trong cookie httpOnly `cp_token` (12 giờ), cũng nhận `Authorization: Bearer <token>`.
+- Mỗi token có `jti` riêng. Khi đăng xuất, `jti` được lưu vào bảng `revoked_tokens` tới lúc token hết hạn, và mọi request đều kiểm tra bảng này. Vì vậy token đã đăng xuất không dùng lại được. Phiên khác của cùng user (ví dụ ở quầy khác) không bị ảnh hưởng.
+- Token không có `jti` bị từ chối.
+- Nếu không kiểm tra được bảng thu hồi (DB lỗi), request bị từ chối với lỗi 500 chứ không được cho qua.
 Nhóm quyền:
 - **SELLERS** = cashier, manager, admin
 - **MANAGERS** = manager, admin
@@ -22,7 +25,7 @@ Server kiểm tra quyền cho mọi endpoint.
 |---|---|---|---|
 | GET | /api/health | public | Kiểm tra server sống |
 | POST | /api/auth/login | public | `{username, password}` → đặt cookie, trả user. Sai thì trả 401 với thông báo chung |
-| POST | /api/auth/logout | public | Xoá cookie |
+| POST | /api/auth/logout | public | Thu hồi token đang gửi kèm (cookie hoặc Bearer) và xoá cookie. Không có token hoặc token hỏng vẫn trả 200 |
 | GET | /api/auth/me | đã đăng nhập | User hiện tại |
 | GET | /api/categories | đã đăng nhập | Danh mục |
 | GET | /api/products | đã đăng nhập | Danh sách món; `meta.surcharges` chứa phụ thu theo size (L = +6.000đ) |

@@ -266,7 +266,8 @@ export function buildOpenApiDocument() {
       "/api/auth/logout": {
         post: op({
           tag: "Xác thực",
-          summary: "Đăng xuất (xoá cookie)",
+          summary: "Đăng xuất: thu hồi token và xoá cookie",
+          description: "Token gửi kèm (cookie hoặc Bearer) bị thu hồi ngay, dùng lại sẽ nhận 401. Phiên khác của cùng user không bị ảnh hưởng.",
           auth: false,
           ok: { description: "Đã đăng xuất", schema: envelope({ type: "null" }) },
         }),
