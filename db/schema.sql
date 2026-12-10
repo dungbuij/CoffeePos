@@ -132,3 +132,11 @@ FOR EACH ROW EXECUTE FUNCTION check_order_consistency();
 CREATE INDEX idx_orders_created_at  ON orders (created_at);
 CREATE INDEX idx_orders_bar_pending ON orders (created_at) WHERE bar_status = 'pending';
 CREATE INDEX idx_order_items_order  ON order_items (order_id);
+
+-- ---------- Phiên đăng nhập ----------
+-- Token đã đăng xuất, giữ tới lúc hết hạn (db/migrations/001_revoked_tokens.sql).
+CREATE TABLE revoked_tokens (
+  jti        UUID PRIMARY KEY,
+  expires_at TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX idx_revoked_tokens_expires ON revoked_tokens (expires_at);

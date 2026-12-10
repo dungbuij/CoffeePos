@@ -90,6 +90,7 @@ Kích thước khung là 1280×800 (tablet nằm ngang / desktop). Ghi chú màu
 | [db/seed.sql](db/seed.sql) | Danh mục, 8 món mẫu, phụ thu size (L = +6.000đ) |
 | [db/seed-sample.sql](db/seed-sample.sql) | Dữ liệu mẫu: 8 nhân viên (mật khẩu bcrypt), 4 lần đổi giá, ~150 đơn/ngày trong 7 ngày + hôm nay. Chỉ chạy khi `users` và `orders` còn trống. Mật khẩu demo truyền vào qua `-v demo_password=...` |
 | [db/setup-vps.sh](db/setup-vps.sh) | Cài PostgreSQL trên Ubuntu/Debian, tạo user `coffeepos_app` + DB `coffeepos`. Chạy lại nhiều lần vẫn an toàn |
+| [db/migrations/](db/migrations/) | Thay đổi schema cho DB đã tạo từ trước, chạy theo số thứ tự, chạy lại nhiều lần vẫn an toàn. DB mới tạo từ `schema.sql` đã có sẵn các thay đổi này. Ví dụ `001_revoked_tokens.sql` thêm bảng lưu token đã đăng xuất |
 
 DB tự chặn các lỗi đã biết trong `server.js`, ngay cả khi code quên kiểm tra:
 - `qty` phải nằm trong khoảng 1–50 (`CHECK`).

@@ -1,9 +1,19 @@
 import bcrypt from "bcryptjs";
 import { Router } from "express";
-import { AUTH_COOKIE, TOKEN_TTL_SECONDS, authenticate, signToken, type AuthUser, type Role } from "../auth.js";
+import {
+  AUTH_COOKIE,
+  TOKEN_TTL_SECONDS,
+  authenticate,
+  readToken,
+  signToken,
+  verifyToken,
+  type AuthUser,
+  type Role,
+} from "../auth.js";
 import { getConfig } from "../config.js";
 import { query } from "../db.js";
 import { ApiError, ok } from "../http.js";
+import { revokeToken } from "../services/sessions.js";
 import { loginSchema } from "../validation.js";
 
 export const authRouter = Router();
@@ -32,7 +42,11 @@ authRouter.post("/login", async (req, res) => {
   ok(res, user);
 });
 
-authRouter.post("/logout", (_req, res) => {
+// Thu hồi token đang dùng (cookie hoặc Bearer) rồi mới xoá cookie; gọi lại nhiều lần vẫn 200.
+authRouter.post("/logout", async (req, res) => {
+  const token = readToken(req);
+  const verified = token ? verifyToken(token) : null;
+  if (verified) await revokeToken(verified.jti, verified.expiresAt);
   res.clearCookie(AUTH_COOKIE, { path: "/" });
   ok(res, { loggedOut: true });
 });
