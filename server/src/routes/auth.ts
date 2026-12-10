@@ -35,7 +35,7 @@ authRouter.post("/login", async (req, res) => {
   res.cookie(AUTH_COOKIE, signToken(user), {
     httpOnly: true,
     sameSite: "lax",
-    secure: getConfig().isProduction,
+    secure: getConfig().cookieSecure,
     maxAge: TOKEN_TTL_SECONDS * 1000,
     path: "/",
   });
